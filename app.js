@@ -410,7 +410,7 @@ const FUNC_LINEAGES = [
       {
         era: '2000s–2010s — DICE (Dual Interlocked Storage Cell) & QUATRO',
         text: 'Cross-coupled 4-node PMOS/NMOS interlocks so a charge-collection hit on any single internal node is restored by its two unaffected neighbors.',
-        links: []
+        links: [{ label: 'Calin1996', doi: '10.1109/23.556880' }]
       },
       {
         era: '2020s — Low-Power/Area DICE & SET-Filtered TSPC/SAFF',
@@ -514,7 +514,10 @@ const FUNC_LINEAGES = [
       {
         era: '2000s–2011 — Razor Shadow-Latch Error Detection & 40nm ACFF',
         text: 'Paired main FFs with delayed shadow latches + XOR error comparators for in-situ DVFS margin elimination, alongside 40 nm ACFF (-77% idle energy across 500k cells).',
-        links: [{ label: 'Teh2011', doi: '10.1109/ISSCC.2011.5746344' }]
+        links: [
+          { label: 'Ernst2003', doi: '10.1109/MICRO.2003.1253179' },
+          { label: 'Teh2011', doi: '10.1109/ISSCC.2011.5746344' }
+        ]
       },
       {
         era: '2010s–2020s — Multi-Bit Shared-Clock MBFFs (2-bit / 4-bit / 8-bit)',
