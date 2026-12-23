@@ -611,16 +611,12 @@ function renderArchCards() {
       ).join(' ');
       return `<li style="margin-bottom:8px;"><strong>${escapeHtml(step.era)}:</strong> ${escapeHtml(step.text)} ${linksHtml}</li>`;
     }).join('');
-    const figHtml = a.id === 'ms'
-      ? `<div style="margin:8px 0 12px; background:var(--cream); border:var(--border-ink-sm); border-radius:var(--radius-sm); padding:6px;"><img src="figures/lineage_arch_ms.gif" alt="${escapeHtml(f.name || a.id)} Schematic Evolution GIF" style="width:100%; height:auto; display:block;"></div>`
-      : '';
     return `
       <div class="arch-card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
           <h3 style="margin:0;">${escapeHtml(f.name || a.id)}</h3>
           <button type="button" class="tag ${a.badge} ff-fam-jump" data-jump-fam="${escapeHtml(a.id)}" title="Filter 223-paper table to ${escapeHtml(f.short || a.id)}">${f.paper_count || 0} Papers &rarr;</button>
         </div>
-        ${figHtml}
         <div style="font-size:0.82rem; margin:8px 0;">
           <strong>Historical Lineage:</strong>
           <ol style="margin:6px 0 8px 18px; padding:0;">${stepsHtml}</ol>
