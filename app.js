@@ -579,7 +579,10 @@ async function fetchGitHubStars() {
     if (!res.ok) return;
     const info = await res.json();
     const el = document.getElementById('github-star-count');
-    if (el && typeof info.stargazers_count === 'number') el.textContent = String(info.stargazers_count);
+    if (el && typeof info.stargazers_count === 'number') {
+      const watch = typeof info.subscribers_count === 'number' ? info.subscribers_count : 0;
+      el.textContent = `${info.stargazers_count} / ${watch}`;
+    }
   } catch (_) { }
 }
 
