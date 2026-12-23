@@ -36,13 +36,16 @@
         return;
       }
 
-      const [data, cdlMap] = await Promise.all([
+      const [data, cdlMap, ppaList] = await Promise.all([
         fetch('data.json').then(r => r.json()),
-        fetch('cdl.json').then(r => r.json())
+        fetch('cdl.json').then(r => r.json()),
+        fetch('ppa_38.json').then(r => r.json())
       ]);
 
       const cell = data.commercial.find(c => c.name === name);
       const cdl = cdlMap[name];
+      const ppa = ppaList.find(p => p.name === name);
+      const fdpq = ppaList.find(p => p.name === 'FDPQ');
       if (!cell) {
         root.innerHTML = `<div class="section-card"><h2>Cell not found: ${escapeHtml(name)}</h2></div>`;
         return;
@@ -56,6 +59,45 @@
 
       const schemSrc = `figures/${cell.name.toLowerCase()}_schematic.svg`;
       const schemMaxW = pins.includes('G') ? '560px' : '740px';
+
+      function deltaTag(val, baseVal) {
+        if (!baseVal) return '';
+        const pct = ((val - baseVal) / baseVal) * 100;
+        const sign = pct > 0 ? '+' : '';
+        return `${sign}${pct.toFixed(1)}% vs FDPQ`;
+      }
+
+      const ppaCardHtml = ppa ? `
+        <div class="section-card">
+          <h2>FreePDK45 PPA &amp; FoM Metrics (<code>45nm TT, 1.1V, 25&deg;C, C<sub>load</sub>=5fF</code>)</h2>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px;">
+            <div class="kpi-card" style="background:var(--cyan-soft);">
+              <div class="kpi-label">t<sub>CQ</sub> / t<sub>DQ</sub> (Avg)</div>
+              <div style="font-weight:900; font-size:1.15rem;">${ppa.tcq_ps.toFixed(2)} ps</div>
+              <div class="kpi-sub">Rise ${ppa.tcq_r_ps.toFixed(1)} &middot; Fall ${ppa.tcq_f_ps.toFixed(1)} ps (${deltaTag(ppa.tcq_ps, fdpq?.tcq_ps)})</div>
+            </div>
+            <div class="kpi-card" style="background:var(--purple-soft);">
+              <div class="kpi-label">Switching Energy (E<sub>sw</sub>)</div>
+              <div style="font-weight:900; font-size:1.15rem;">${ppa.e_sw_fj.toFixed(2)} fJ</div>
+              <div class="kpi-sub">Per 0&rarr;1&rarr;0 cycle (${deltaTag(ppa.e_sw_fj, fdpq?.e_sw_fj)})</div>
+            </div>
+            <div class="kpi-card" style="background:var(--yellow-soft);">
+              <div class="kpi-label">Standby Leakage (P<sub>leak</sub>)</div>
+              <div style="font-weight:900; font-size:1.15rem;">${ppa.p_leak_nw.toFixed(2)} nW</div>
+              <div class="kpi-sub">${deltaTag(ppa.p_leak_nw, fdpq?.p_leak_nw)}</div>
+            </div>
+            <div class="kpi-card" style="background:var(--coral-soft);">
+              <div class="kpi-label">EDP (E<sub>sw</sub> &times; t<sub>CQ</sub>)</div>
+              <div style="font-weight:900; font-size:1.15rem;">${ppa.edp_fj_ns.toFixed(3)} fJ&middot;ns</div>
+              <div class="kpi-sub">${deltaTag(ppa.edp_fj_ns, fdpq?.edp_fj_ns)}</div>
+            </div>
+            <div class="kpi-card" style="background:var(--lime-soft);">
+              <div class="kpi-label">Area &amp; ATP</div>
+              <div style="font-weight:900; font-size:1.15rem;">${ppa.area_um2.toFixed(4)} &mu;m<sup>2</sup></div>
+              <div class="kpi-sub">ATP: ${ppa.atp_um2_ps.toFixed(2)} &mu;m<sup>2</sup>&middot;ps (${ppa.nt}T)</div>
+            </div>
+          </div>
+        </div>` : '';
 
       root.innerHTML = `
         <div class="section-card">
@@ -74,6 +116,8 @@
             <strong>Behavioral Verilog:</strong> <code>${escapeHtml(cell.verilog)}</code>
           </div>
         </div>
+
+        ${ppaCardHtml}
 
         <div class="section-card">
           <h2>Gate-Level Schematic (<code>${cdl ? escapeHtml(cdl.cdl_file) : ''}</code>${cdl ? ` &mdash; ${cdl.nt}T` : ''})</h2>

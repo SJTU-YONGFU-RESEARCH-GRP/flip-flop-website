@@ -4,6 +4,7 @@ let commGroup = 'all';
 let commSort = { key: 'id', asc: true };
 let ppaGroup = 'all';
 let ppaSort = { key: 'nt', asc: true };
+let compareCells = ['LDPQ', 'FDPQ'];
 let refFamily = 'all';
 let refSort = { key: 'year', asc: false };
 
@@ -611,7 +612,7 @@ function renderArchCards() {
       <div class="arch-card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
           <h3 style="margin:0;">${escapeHtml(f.name || a.id)}</h3>
-          <span class="tag ${a.badge}">${f.paper_count || 0} Papers</span>
+          <button type="button" class="tag ${a.badge} ff-fam-jump" data-jump-fam="${escapeHtml(a.id)}" title="Filter 223-paper table to ${escapeHtml(f.short || a.id)}">${f.paper_count || 0} Papers &rarr;</button>
         </div>
         <div style="font-size:0.82rem; margin:8px 0;">
           <strong>Historical Lineage:</strong>
@@ -623,6 +624,19 @@ function renderArchCards() {
       </div>
     `;
   }).join('');
+  document.querySelectorAll('#arch-cards [data-jump-fam]').forEach(btn => {
+    btn.addEventListener('click', () => jumpToRefFamily(btn.dataset.jumpFam));
+  });
+}
+
+function jumpToRefFamily(famId) {
+  refFamily = famId || 'all';
+  document.querySelectorAll('#ref-family-filters .filter-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.fam === refFamily);
+  });
+  renderRefTable();
+  const refTbl = document.getElementById('ref-table');
+  if (refTbl) refTbl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function renderHistoryChart() {
@@ -661,7 +675,7 @@ function renderHistoryChart() {
       total += cnt;
       const h = (cnt / maxY) * plotH;
       yCur -= h;
-      bars += `<rect x="${x.toFixed(1)}" y="${yCur.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${f.color}" stroke="#151b20" stroke-width="1.2"><title>${k}–${Number(k)+4} ${f.short}: ${cnt}</title></rect>`;
+      bars += `<rect class="ff-fam-jump" data-jump-fam="${escapeHtml(f.id)}" x="${x.toFixed(1)}" y="${yCur.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${f.color}" stroke="#151b20" stroke-width="1.2"><title>${k}–${Number(k)+4} ${f.short}: ${cnt} (click to filter)</title></rect>`;
     });
     bars += `<text x="${(x + bw / 2).toFixed(1)}" y="${(yCur - 6).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#151b20" font-family="JetBrains Mono, monospace">${total}</text>`;
     bars += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - pad.b + 18}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#151b20" font-family="JetBrains Mono, monospace">${k}–${String(Number(k)+4).slice(-2)}</text>`;
@@ -677,13 +691,16 @@ function renderHistoryChart() {
     </svg>
     <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; justify-content:center;">
       ${DATA.families.map(f => `
-        <span class="tag" style="background:#fffaf0; display:inline-flex; align-items:center; gap:6px; padding:4px 10px;">
+        <button type="button" class="tag ff-fam-jump" data-jump-fam="${escapeHtml(f.id)}" style="background:#fffaf0; display:inline-flex; align-items:center; gap:6px; padding:4px 10px;" title="Filter 223-paper table to ${escapeHtml(f.short)}">
           <span style="width:11px; height:11px; border-radius:3px; background:${f.color}; border:1.5px solid #151b20; display:inline-block;"></span>
           <span>${escapeHtml(f.short)} (${f.paper_count})</span>
-        </span>
+        </button>
       `).join('')}
     </div>
   `;
+  document.querySelectorAll('#history-chart [data-jump-fam]').forEach(el => {
+    el.addEventListener('click', () => jumpToRefFamily(el.dataset.jumpFam));
+  });
 }
 
 // --- REFERENCES TABLE ---
@@ -780,11 +797,63 @@ document.querySelectorAll('#comm-table th[data-sort]').forEach(th => {
   });
 });
 
+function updateCompareBadge() {
+  const el = document.getElementById('ppa-compare-count');
+  if (el) el.textContent = `${compareCells.length}/4`;
+}
+
+function renderCompareModal() {
+  const body = document.getElementById('ff-compare-body');
+  if (!body) return;
+  if (!compareCells.length) {
+    body.innerHTML = '<p style="margin:8px 0; font-size:0.9rem;">Select 2–4 cells using the <strong>Cmp</strong> checkboxes in the FreePDK45 PPA table.</p>';
+    return;
+  }
+  const alpha = Number(document.getElementById('ppa-alpha')?.value ?? 10) / 100;
+  const freq = Number(document.getElementById('ppa-freq')?.value ?? 500e6);
+  const picked = compareCells.map(n => PPA_DATA.find(r => r.name === n)).filter(Boolean);
+  const cols = picked.map(r => {
+    const ptot = (alpha * r.e_sw_fj * 1e-15 * freq + r.p_leak_nw * 1e-9) * 1e6;
+    return `
+      <td style="vertical-align:top; min-width:210px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <a class="design-link" href="cell.html?name=${encodeURIComponent(r.name)}"><strong><code>${escapeHtml(r.name)}</code></strong></a>
+          <span class="tag tag-yellow">${r.nt}T</span>
+        </div>
+        <div style="background:#fff; border:1.5px solid var(--ink); border-radius:6px; padding:6px; margin-bottom:8px;">
+          <img src="figures/${r.name.toLowerCase()}_schematic.svg" alt="${escapeHtml(r.name)}" style="width:100%; height:auto; display:block;">
+        </div>
+        <div style="font-size:0.78rem; line-height:1.55;">
+          <div><strong>Group:</strong> ${escapeHtml(r.group)}</div>
+          <div><strong>Pins:</strong> <code>${escapeHtml(r.pins.join(', '))}</code></div>
+          <div><strong>Area:</strong> ${r.area_um2.toFixed(4)} &mu;m<sup>2</sup></div>
+          <div><strong>t<sub>CQ</sub>:</strong> ${r.tcq_ps.toFixed(2)} ps</div>
+          <div><strong>E<sub>sw</sub>:</strong> ${r.e_sw_fj.toFixed(2)} fJ</div>
+          <div><strong>P<sub>leak</sub>:</strong> ${r.p_leak_nw.toFixed(2)} nW</div>
+          <div><strong>P<sub>total</sub>:</strong> <strong>${ptot.toFixed(3)} &mu;W</strong></div>
+          <div><strong>EDP:</strong> ${r.edp_fj_ns.toFixed(3)} fJ&middot;ns</div>
+          <div><strong>ATP:</strong> ${r.atp_um2_ps.toFixed(2)} &mu;m<sup>2</sup>&middot;ps</div>
+        </div>
+      </td>
+    `;
+  }).join('');
+  body.innerHTML = `<table><tbody><tr>${cols}</tr></tbody></table>`;
+}
+
 function renderPpaTable() {
   const tbody = document.querySelector('#ppa-table tbody');
   if (!tbody || !PPA_DATA.length) return;
+  const alphaPct = Number(document.getElementById('ppa-alpha')?.value ?? 10);
+  const alpha = alphaPct / 100;
+  const freq = Number(document.getElementById('ppa-freq')?.value ?? 500e6);
+  const alphaValEl = document.getElementById('ppa-alpha-val');
+  if (alphaValEl) alphaValEl.textContent = `${alphaPct}%`;
+
   const q = (document.getElementById('ppa-search')?.value || '').toLowerCase();
-  let rows = PPA_DATA.filter(r => {
+  let rows = PPA_DATA.map(r => ({
+    ...r,
+    p_total_uw: (alpha * r.e_sw_fj * 1e-15 * freq + r.p_leak_nw * 1e-9) * 1e6
+  })).filter(r => {
     if (ppaGroup !== 'all') {
       if (ppaGroup === 'LD latch' && !r.group.startsWith('LD')) return false;
       if (ppaGroup === 'F flop' && !r.group.startsWith('F flop')) return false;
@@ -800,20 +869,61 @@ function renderPpaTable() {
     if (va > vb) return ppaSort.asc ? 1 : -1;
     return 0;
   });
-  tbody.innerHTML = rows.map(r => `
-    <tr>
-      <td><a class="design-link" href="cell.html?name=${encodeURIComponent(r.name)}"><code>${escapeHtml(r.name)}</code></a></td>
-      <td><span class="tag tag-cyan">${escapeHtml(r.group)}</span></td>
-      <td class="num">${r.nt}T</td>
-      <td class="num">${r.area_um2.toFixed(4)}</td>
-      <td class="num">${r.tcq_ps.toFixed(2)}</td>
-      <td class="num">${r.e_sw_fj.toFixed(2)}</td>
-      <td class="num">${r.p_leak_nw.toFixed(2)}</td>
-      <td class="num"><strong>${r.edp_fj_ns.toFixed(3)}</strong></td>
-      <td class="num">${r.atp_um2_ps.toFixed(2)}</td>
-    </tr>
-  `).join('');
+  tbody.innerHTML = rows.map(r => {
+    const checked = compareCells.includes(r.name) ? 'checked' : '';
+    return `
+      <tr>
+        <td style="text-align:center;"><input type="checkbox" class="ppa-cmp-cb" data-cell="${escapeHtml(r.name)}" ${checked} aria-label="Compare ${escapeHtml(r.name)}"></td>
+        <td><a class="design-link" href="cell.html?name=${encodeURIComponent(r.name)}"><code>${escapeHtml(r.name)}</code></a></td>
+        <td><span class="tag tag-cyan">${escapeHtml(r.group)}</span></td>
+        <td class="num">${r.nt}T</td>
+        <td class="num">${r.area_um2.toFixed(4)}</td>
+        <td class="num">${r.tcq_ps.toFixed(2)}</td>
+        <td class="num">${r.e_sw_fj.toFixed(2)}</td>
+        <td class="num">${r.p_leak_nw.toFixed(2)}</td>
+        <td class="num"><strong>${r.p_total_uw.toFixed(3)}</strong></td>
+        <td class="num"><strong>${r.edp_fj_ns.toFixed(3)}</strong></td>
+        <td class="num">${r.atp_um2_ps.toFixed(2)}</td>
+      </tr>
+    `;
+  }).join('');
+  updateCompareBadge();
+  tbody.querySelectorAll('.ppa-cmp-cb').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const name = cb.dataset.cell;
+      if (cb.checked) {
+        if (compareCells.length >= 4) {
+          cb.checked = false;
+          return;
+        }
+        if (!compareCells.includes(name)) compareCells.push(name);
+      } else {
+        compareCells = compareCells.filter(x => x !== name);
+      }
+      updateCompareBadge();
+    });
+  });
 }
+
+document.getElementById('ppa-alpha')?.addEventListener('input', renderPpaTable);
+document.getElementById('ppa-freq')?.addEventListener('change', renderPpaTable);
+document.getElementById('ppa-compare-open')?.addEventListener('click', () => {
+  renderCompareModal();
+  const modal = document.getElementById('ff-compare-modal');
+  if (modal) modal.style.display = 'flex';
+});
+document.getElementById('ff-compare-close')?.addEventListener('click', () => {
+  const modal = document.getElementById('ff-compare-modal');
+  if (modal) modal.style.display = 'none';
+});
+document.getElementById('ff-compare-clear')?.addEventListener('click', () => {
+  compareCells = [];
+  renderPpaTable();
+  renderCompareModal();
+});
+document.getElementById('ff-compare-modal')?.addEventListener('click', e => {
+  if (e.target.id === 'ff-compare-modal') e.target.style.display = 'none';
+});
 
 document.getElementById('ppa-search')?.addEventListener('input', renderPpaTable);
 document.querySelectorAll('#ppa-group-filters .filter-btn').forEach(btn => {

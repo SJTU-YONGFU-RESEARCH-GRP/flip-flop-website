@@ -251,6 +251,27 @@
           </div>
         </div>
 
+        <div class="toolbar" style="background:var(--paper); border:var(--border-ink-sm); border-radius:var(--radius-md); padding:10px 14px; margin-bottom:12px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px; flex:1;">
+            <label for="ppa-alpha" style="font-size:0.82rem; font-weight:800;">
+              Activity (&alpha;): <code id="ppa-alpha-val">10%</code>
+            </label>
+            <input id="ppa-alpha" type="range" min="0" max="100" step="5" value="10" style="width:140px; accent-color:var(--ink);">
+            <label for="ppa-freq" style="font-size:0.82rem; font-weight:800;">Clock f<sub>clk</sub>:</label>
+            <select id="ppa-freq" style="padding:4px 8px; border:1.5px solid var(--ink); border-radius:6px; background:var(--cream); font-weight:700; font-size:0.8rem;">
+              <option value="10e6">10 MHz</option>
+              <option value="100e6">100 MHz</option>
+              <option value="500e6" selected>500 MHz</option>
+              <option value="1e9">1 GHz</option>
+              <option value="2e9">2 GHz</option>
+            </select>
+            <span style="font-size:0.75rem; color:var(--ink-muted);">P<sub>total</sub> = &alpha;&middot;E<sub>sw</sub>&middot;f<sub>clk</sub> + P<sub>leak</sub></span>
+          </div>
+          <button id="ppa-compare-open" class="btn-neo btn-yellow" style="padding:6px 12px; font-size:0.8rem;">
+            &#9878; Compare <span id="ppa-compare-count" class="badge-count">0/4</span>
+          </button>
+        </div>
+
         <div class="toolbar">
           <input id="ppa-search" class="search-input" type="text" placeholder="Filter PPA table by cell name or group (e.g., FDPQ, FSDPHCBQ, LD)...">
           <div class="filter-row" id="ppa-group-filters" style="margin:0;">
@@ -265,6 +286,7 @@
           <table id="ppa-table">
             <thead>
               <tr>
+                <th style="width:46px;">Cmp</th>
                 <th data-sort="name">Cell</th>
                 <th data-sort="group">Group</th>
                 <th data-sort="nt">N<sub>T</sub></th>
@@ -272,6 +294,7 @@
                 <th data-sort="tcq_ps">t<sub>CQ</sub> (ps)</th>
                 <th data-sort="e_sw_fj">E<sub>sw</sub> (fJ)</th>
                 <th data-sort="p_leak_nw">P<sub>leak</sub> (nW)</th>
+                <th data-sort="p_total_uw">P<sub>total</sub> (&mu;W)</th>
                 <th data-sort="edp_fj_ns">EDP (fJ&middot;ns)</th>
                 <th data-sort="atp_um2_ps">ATP (&mu;m<sup>2</sup>&middot;ps)</th>
               </tr>
@@ -367,7 +390,20 @@
     </div>
   </div>
 
-  <script src="app.js?v=10"></script>
+  <div id="ff-compare-modal" class="ff-modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-label="Side-by-Side Cell Comparison">
+    <div class="ff-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+        <h2 style="margin:0; font-size:1.1rem;">Side-by-Side Standard-Cell Comparison</h2>
+        <div style="display:flex; gap:8px;">
+          <button id="ff-compare-clear" class="btn-neo" style="padding:4px 10px; font-size:0.78rem;">Clear</button>
+          <button id="ff-compare-close" class="btn-neo btn-yellow" style="padding:4px 12px; font-size:0.78rem;">&times; Close</button>
+        </div>
+      </div>
+      <div id="ff-compare-body" class="table-wrap"></div>
+    </div>
+  </div>
+
+  <script src="app.js?v=11"></script>
   <script src="tour.js?v=1"></script>
 </body>
 </html>
