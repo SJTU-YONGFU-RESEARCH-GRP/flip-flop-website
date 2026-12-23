@@ -612,7 +612,7 @@ function renderArchCards() {
       return `<li style="margin-bottom:8px;"><strong>${escapeHtml(step.era)}:</strong> ${escapeHtml(step.text)} ${linksHtml}</li>`;
     }).join('');
     const figHtml = a.id === 'ms'
-      ? `<div style="margin:8px 0 12px; background:var(--cream); border:var(--border-ink-sm); border-radius:var(--radius-sm); padding:6px;"><img src="figures/lineage_arch_ms.svg" alt="${escapeHtml(f.name || a.id)} Historical Lineage" style="width:100%; height:auto; display:block;"></div>`
+      ? `<div style="margin:8px 0 12px; background:var(--cream); border:var(--border-ink-sm); border-radius:var(--radius-sm); padding:6px;"><img src="figures/lineage_arch_ms.gif" alt="${escapeHtml(f.name || a.id)} Schematic Evolution GIF" style="width:100%; height:auto; display:block;"></div>`
       : '';
     return `
       <div class="arch-card">
