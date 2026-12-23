@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cell Detail — FLIP-FLOP LAB</title>
+  <link rel="stylesheet" href="styles.css?v=7">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-group" href="index.html#fundamentals">
+        <div class="brand-badge"><span>&larr; FLIP-FLOP LAB</span></div>
+        <div class="brand-meta">
+          <span class="brand-name" id="cell-header-title">Standard-Cell Detail</span>
+          <span class="brand-sub">standard-cells-netlist &middot; CDL Netlist &amp; Interactive Transient Waveform</span>
+        </div>
+      </a>
+      <a class="btn-neo btn-cyan" href="index.html#fundamentals">Back to Fundamentals</a>
+    </div>
+  </header>
+
+  <main class="container" id="cell-root">
+    <div class="section-card"><p class="mono">Loading cell netlist &amp; transient waveform...</p></div>
+  </main>
+
+  <script src="spice-viewer.js"></script>
+  <script src="waveform-viewer.js"></script>
+  <script>
+    async function loadCellDetail() {
+      const params = new URLSearchParams(window.location.search);
+      const name = params.get('name');
+      const root = document.getElementById('cell-root');
+      if (!name) {
+        root.innerHTML = '<div class="section-card"><h2>Missing cell name</h2><a href="index.html#fundamentals" class="btn-neo btn-yellow">Return</a></div>';
+        return;
+      }
+
+      const [data, cdlMap] = await Promise.all([
+        fetch('data.json').then(r => r.json()),
+        fetch('cdl.json').then(r => r.json())
+      ]);
+
+      const cell = data.commercial.find(c => c.name === name);
+      const cdl = cdlMap[name];
+      if (!cell) {
+        root.innerHTML = `<div class="section-card"><h2>Cell not found: ${escapeHtml(name)}</h2></div>`;
+        return;
+      }
+
+      document.title = `${cell.name} — Standard-Cell Detail`;
+      document.getElementById('cell-header-title').textContent = `${cell.name} (${cell.group})`;
+
+      const pins = (cdl && cdl.pins) ? cdl.pins : [];
+      const pinsHtml = pins.map(p => `<span class="tag tag-lime">${escapeHtml(p)}</span>`).join(' ');
+
+      const schemSrc = `figures/${cell.name.toLowerCase()}_schematic.svg`;
+      const schemMaxW = pins.includes('G') ? '560px' : '740px';
+
+      root.innerHTML = `
+        <div class="section-card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:flex-start;">
+            <div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+                <span class="tag tag-cyan">${escapeHtml(cell.group)}</span>
+                <span class="tag tag-purple">${escapeHtml(cell.architecture)}</span>
+                ${cdl ? `<span class="tag tag-yellow">${cdl.nt}T</span>` : ''}
+              </div>
+              <h2 style="margin:0 0 6px;"><code>${escapeHtml(cell.name)}</code> — ${escapeHtml(cell.description)}</h2>
+              <div style="font-size:0.85rem; margin-top:8px;"><strong>Pins:</strong> ${pinsHtml}</div>
+            </div>
+          </div>
+          <div style="margin-top:12px; background:var(--paper); padding:10px 14px; border-radius:10px; border:1.5px solid var(--ink);">
+            <strong>Behavioral Verilog:</strong> <code>${escapeHtml(cell.verilog)}</code>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h2>Gate-Level Schematic (<code>${cdl ? escapeHtml(cdl.cdl_file) : ''}</code>${cdl ? ` &mdash; ${cdl.nt}T` : ''})</h2>
+          <div class="chart-box">
+            <img src="${schemSrc}" alt="${escapeHtml(cell.name)} Gate-Level Schematic" style="width:100%; max-width:${schemMaxW}; height:auto; display:block; margin:0 auto;">
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h2>Interactive Transient Waveform (Zoom &amp; Pan)</h2>
+          <p style="margin-top:0; font-size:0.85rem; color:#334155;">
+            Behavioral transient simulation showing setup/hold transitions, active edge/gate capture, async set/reset overrides, and propagation delay (<code>t_CQ = 140 ps</code>, <code>t_rise/fall = 80 ps</code>). Use buttons, scroll wheel, or drag to zoom and pan.
+          </p>
+          <div id="waveform-box"></div>
+        </div>
+
+        <div class="section-card">
+          <h2>CDL Netlist &amp; Transistor Breakdown (<code>${cdl ? escapeHtml(cdl.cdl_file) : ''}</code>)</h2>
+          <div id="cdl-inspector-box"></div>
+        </div>
+      `;
+
+      renderInteractiveWaveform(document.getElementById('waveform-box'), cell, pins);
+      renderSpiceInspector(document.getElementById('cdl-inspector-box'), cell.name, cdl);
+    }
+    loadCellDetail();
+  </script>
+</body>
+</html>

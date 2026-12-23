@@ -1,10 +1,7 @@
-# Flip-Flop Lab — Open Sequential Circuit Benchmark & Taxonomy Platform
+# Flip-Flop Lab — Architecture, Historical Lineage & Fundamentals
 
-Interactive benchmark explorer for [SJTU-YONGFU-RESEARCH-GRP/flip-flop-lab](https://github.com/SJTU-YONGFU-RESEARCH-GRP/flip-flop-lab), comparing **167** FreePDK45 `50 nm` SPICE flip-flop implementations, **222+** analyzed research papers, and **38** commercial standard-cell sequential cells (`standard-cells-netlist`).
+Interactive explorer for [SJTU-YONGFU-RESEARCH-GRP/flip-flop-lab](https://github.com/SJTU-YONGFU-RESEARCH-GRP/flip-flop-lab), covering **222** flip-flop research papers (1973–2026) and **38** commercial standard-cell sequential circuits (`standard-cells-netlist`).
 
 ## Features
-- **Commercial & Classic**: `38` `standard-cells-netlist` sequential cells (`LD*`, `FDP*`, `FSDP*`) + canonical baseline architectures.
-- **Research & SPICE DB**: `167` FreePDK45 `50 nm` SPICE projects with live multi-objective weight sliders (`Speed`, `Power`, `Area`, `PVT/MC Robustness`).
-- **Pareto Analysis**: Interactive SVG scatter/bubble chart (`t_CQ` vs. `Power` / `ΣWL Area` / `PDP`), Pareto frontier highlight, and cross-family distributions.
-- **Architecture & Silicon**: 7 architectural families, historical lineage, `TGFF` commercial dominance analysis, and silicon test-chip methodologies.
-- **Side-by-Side Compare & SPICE Viewer**: Compare up to 3 flip-flops or inspect verbatim `dut.sp` netlists and 5-corner PVT tables in `design.html`.
+- **Architecture & Lineage**: 7 architectural families (`MS Static`, `TSPC/SPC`, `Pulse-Triggered`, `SAFF`, `DETFF`, `Custom LP`, `Dynamic`) with chronological historical milestones, working principles, pros/cons, 5-year historical distribution chart, and a searchable/filterable 222-paper reference table.
+- **Fundamentals**: Why `TG`/`TGFF` dominates commercial standard-cell libraries, plus all **38** `standard-cells-netlist` sequential cells (`LD*`, `FDP*`, `FSDP*`) with clickable detail pages (`cell.html`) featuring zoomable transient waveforms and parsed CDL netlists.

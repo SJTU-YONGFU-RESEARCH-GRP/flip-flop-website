@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FLIP-FLOP LAB — Architecture, Historical Lineage &amp; Fundamentals</title>
+  <link rel="stylesheet" href="styles.css?v=7">
+</head>
+<body>
+  <div id="ff-progress-bar" class="ff-progress-bar"></div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-group" href="#fundamentals">
+        <div class="brand-badge">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 4h16v16H4V4m2 2v12h12V6H6m2 2h3v3H8V8m5 0h3v8h-3V8m-5 5h3v3H8v-3z"/></svg>
+          <span>FLIP-FLOP</span>
+        </div>
+        <div class="brand-meta">
+          <span class="brand-name">Flip-Flop Architecture &amp; Literature Explorer</span>
+          <span class="brand-sub">SJTU-YONGFU-RESEARCH-GRP &middot; Taxonomy, Historical Lineage &amp; Standard-Cell Fundamentals</span>
+        </div>
+      </a>
+      <div class="header-actions">
+        <button id="ff-tour-btn" class="btn-neo btn-yellow" title="Interactive Guided Tour">
+          <span>&#129517;</span>
+          <span>Tour</span>
+        </button>
+        <a class="btn-neo btn-cyan" href="https://github.com/SJTU-YONGFU-RESEARCH-GRP/flip-flop-website" target="_blank" rel="noopener noreferrer" title="Star on GitHub">
+          <span>&#9733; Star</span>
+          <span id="github-star-count" class="badge-count">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-bar" aria-label="Primary Navigation">
+    <div class="tabs-inner">
+      <button class="tab-btn active" data-tab="fundamentals">Fundamentals</button>
+      <button class="tab-btn" data-tab="taxonomy">Architecture &amp; Lineage</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: FUNDAMENTALS -->
+    <section id="tab-fundamentals" class="tab-panel active">
+      <div class="section-card">
+        <h2>Basic Flip-Flop Functions (<code>SR</code>, <code>JK</code>, <code>D</code>, <code>T</code>)</h2>
+        <p style="margin-top:0; font-size:0.9rem; color:#334155;">
+          Every sequential circuit in standard-cell libraries and research papers builds on four classical state-storage functions:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Inputs</th>
+                <th>Characteristic Equation</th>
+                <th>Truth / Behavior Summary</th>
+                <th>Role in Modern VLSI &amp; Corpus</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="tag tag-coral">SR</span> <strong>Set–Reset</strong></td>
+                <td><code>S, R</code></td>
+                <td><code>Q<sub>next</sub> = S + R'&middot;Q</code> <span style="font-size:0.75rem; color:#991b1b;">(S&middot;R = 0)</span></td>
+                <td><code>00</code>: Hold &middot; <code>01</code>: Reset (0) &middot; <code>10</code>: Set (1) &middot; <code>11</code>: Forbidden</td>
+                <td>Cross-coupled NAND/NOR core; forms the slave latch in <code>SAFF</code>s and async <code>RD</code>/<code>SD</code> overrides in <code>FDPRB*</code>/<code>LDPRB*</code>.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-purple">JK</span> <strong>Universal</strong></td>
+                <td><code>J, K</code></td>
+                <td><code>Q<sub>next</sub> = J&middot;Q' + K'&middot;Q</code></td>
+                <td><code>00</code>: Hold &middot; <code>01</code>: Reset (0) &middot; <code>10</code>: Set (1) &middot; <code>11</code>: <strong>Toggle (Q')</strong></td>
+                <td>Eliminates the invalid <code>SR=11</code> state; foundational in early <code>DET</code> decompositions (Unger 1981) and discrete counters.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-cyan">D</span> <strong>Data / Delay</strong></td>
+                <td><code>D</code></td>
+                <td><code>Q<sub>next</sub> = D</code></td>
+                <td><code>D=0</code>: Capture 0 &middot; <code>D=1</code>: Capture 1 (zero forbidden states)</td>
+                <td><strong>Universal synchronous register:</strong> 100% of <code>standard-cells-netlist</code> (6 <code>LD*</code> + 32 <code>FDP*</code>/<code>FSDP*</code>) and RTL synthesis.</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-lime">T</span> <strong>Toggle</strong></td>
+                <td><code>T</code></td>
+                <td><code>Q<sub>next</sub> = T &oplus; Q</code></td>
+                <td><code>T=0</code>: Hold &middot; <code>T=1</code>: <strong>Toggle (Q')</strong></td>
+                <td>Built by wiring <code>QN &rarr; D</code> (or <code>XOR</code>); used in GHz PLL <code>&divide;16</code>/<code>&divide;64/65</code> prescalers, ripple counters, and <code>f<sub>max</sub></code> test chips.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h2>First-Principles Sequential Fundamentals: Latch vs. Flip-Flop</h2>
+        <p style="margin-top:0; font-size:0.9rem; color:#334155;">
+          How standard-cell libraries implement deterministic, synthesis-safe state storage across <strong>6</strong> level-sensitive D-latches (<code>LD*</code>) and <strong>32</strong> edge-triggered D flip-flops (<code>FDP*</code> / <code>FSDP*</code>). Laid out top-down for mobile readability.
+        </p>
+        <div style="display:grid; grid-template-columns:1fr; gap:16px; margin-bottom:6px;">
+          <div class="kpi-card" style="background:var(--cyan-soft);">
+            <div class="kpi-label">1. Level-Sensitive Latch vs. Edge-Triggered Master-Slave Flip-Flop</div>
+            <div style="font-weight:800; font-size:0.98rem; margin:4px 0;"><code>LD*</code> (12T Transparent Latch) &rarr; <code>TGFF</code> (22T Master-Slave FF)</div>
+            <div class="kpi-sub">
+              A <strong>D-latch</strong> (<code>12T</code>) opens its input transmission gate <code>TG<sub>in</sub></code> during the entire active clock level (<code>G=1</code> for <code>LDPQ</code>, <code>G=0</code> for <code>LDNQ</code>), so any glitch on <code>D</code> propagates straight to <code>Q</code>. Cascading two opposite-phase latches in series (<strong>Master</strong> transparent on <code>CK=0</code> + <strong>Slave</strong> transparent on <code>CK=1</code>, <code>22T</code>) breaks transparency so <code>D</code> and <code>Q</code> are never simultaneously connected, creating a hard positive-edge-triggered <strong>D-FF</strong>.
+            </div>
+            <div style="display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px;">
+              <div style="background:#fff; border:var(--border-ink-sm); border-radius:var(--radius-sm); padding:10px;">
+                <div style="font-size:0.78rem; font-weight:800; margin-bottom:6px;">Figure 1A &mdash; Canonical <code>LDNQ</code> (12T Active-Low Static TG Latch &mdash; <code>ldnq_x1.cdl</code>):</div>
+                <img src="figures/ldnq_schematic.svg" alt="LDNQ 12T Static TG Latch Schematic" style="width:100%; max-width:520px; height:auto; display:block; margin:0 auto;">
+              </div>
+              <div style="background:#fff; border:var(--border-ink-sm); border-radius:var(--radius-sm); padding:10px;">
+                <div style="font-size:0.78rem; font-weight:800; margin-bottom:6px;">Figure 1B &mdash; Canonical <code>FDPQ</code> (22T Static Master-Slave TGFF &mdash; <code>fdpq_x1.cdl</code>):</div>
+                <img src="figures/fdpq_schematic.svg" alt="FDPQ 22T Static Master-Slave TGFF Schematic" style="width:100%; max-width:680px; height:auto; display:block; margin:0 auto;">
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-card" style="background:var(--yellow-soft);">
+            <div class="kpi-label">2. Timing Window, Setup/Hold Aperture &amp; STA Closure</div>
+            <div style="font-weight:800; font-size:0.98rem; margin:4px 0;">t<sub>setup</sub>, t<sub>hold</sub>, &amp; t<sub>CQ</sub> in Static Timing Analysis</div>
+            <div class="kpi-sub">
+              <strong>Setup time (t<sub>setup</sub>)</strong> is how early <code>D</code> must stabilize before the active <code>CK</code> edge so <code>m<sub>1</sub></code> and <code>q<sub>m</sub></code> settle before <code>TG<sub>m</sub></code> closes; <strong>Hold time (t<sub>hold</sub>)</strong> is how long <code>D</code> must remain stable after <code>CK</code> rises until <code>TG<sub>m</sub></code> fully turns off; <strong>t<sub>CQ</sub></strong> is the slave-stage propagation delay (<code>TG<sub>s</sub> &rarr; I<sub>3</sub> &rarr; I<sub>out</sub></code>). Because <code>TG<sub>m</sub></code> turns off immediately on <code>CK&uarr;</code> while <code>D</code> still traverses any input muxes, Master-Slave <code>TGFF</code> achieves near-zero or negative hold time, preventing hold-buffer bloat in P&amp;R.
+            </div>
+            <div style="margin-top:12px; background:#fff; border:var(--border-ink-sm); border-radius:var(--radius-sm); padding:10px;">
+              <div style="font-size:0.78rem; font-weight:800; margin-bottom:6px;">Figure 2 &mdash; Setup/Hold Aperture &amp; Level-Sensitive (<code>LDPQ</code>) vs. Edge-Triggered (<code>FDPQ</code>) Capture:</div>
+              <img src="figures/timing_window_diagram.svg" alt="Timing Aperture and Latch vs Flip-Flop Capture Diagram" style="width:100%; max-width:760px; height:auto; display:block; margin:0 auto;">
+            </div>
+          </div>
+
+          <div class="kpi-card" style="background:var(--lime-soft);">
+            <div class="kpi-label">3. Static Retention (f<sub>min</sub> = 0 Hz) &amp; Contention-Free Feedback</div>
+            <div style="font-weight:800; font-size:0.98rem; margin:4px 0;">Anti-Phase Clocked Transmission-Gate Keepers</div>
+            <div class="kpi-sub">
+              Unlike dynamic TSPC nodes that leak away below <code>f<sub>min</sub></code> or pseudo-static keepers where the input driver must overpower an always-on feedback inverter (ratioed contention), a static <code>TGFF</code> places a clocked feedback gate <code>TG<sub>fb</sub></code> in <strong>series</strong> with keeper inverters <code>I<sub>2</sub></code>/<code>I<sub>4</sub></code>. During sampling, <code>TG<sub>fb</sub></code> is <strong>OFF</strong> (zero contention, full rail-to-rail swing down to low V<sub>DD</sub>); during hold/clock-gating, <code>TG<sub>fb</sub></code> closes the cross-coupled loop for indefinite static state retention (<code>f<sub>min</sub> = 0 Hz</code>).
+            </div>
+            <div style="margin-top:12px; background:#fff; border:var(--border-ink-sm); border-radius:var(--radius-sm); padding:10px;">
+              <div style="font-size:0.78rem; font-weight:800; margin-bottom:6px;">Figure 3 &mdash; Async-Reset Static Retention Loop (<code>FDPRBQ</code>: <code>NAND2</code> in Both Master &amp; Slave Keepers):</div>
+              <img src="figures/fdprbq_schematic.svg" alt="FDPRBQ Async Reset Static Retention Schematic" style="width:100%; max-width:680px; height:auto; display:block; margin:0 auto;">
+            </div>
+          </div>
+
+          <div class="kpi-card" style="background:var(--purple-soft);">
+            <div class="kpi-label">4. Modular Pin Composability (12T &rarr; 22T &rarr; 28T &rarr; 34T &rarr; 40T)</div>
+            <div style="font-weight:800; font-size:0.98rem; margin:4px 0;">Drop-In Functional Extensions Without Re-Tuning the Core</div>
+            <div class="kpi-sub">
+              Because Master-Slave <code>TGFF</code> isolates its input from its output, standard-cell libraries compose every functional variant modularly:
+              <strong>12T</strong> <code>LDPQ</code> + 10T Slave &rarr; <strong>22T</strong> <code>FDPQ</code>;
+              +<strong>6T</strong> TG Mux &rarr; <strong>28T</strong> <code>FDPHQ</code> (<code>EN</code> hold), <code>FDPMQ</code> (2:1 <code>MUX</code>), or <code>FSDPQ</code> (<code>SCAN</code>);
+              +<strong>6T</strong> <code>AND2</code> &rarr; <strong>34T</strong> <code>FSDPCBQ</code> (Scan + Sync Clear <code>RS</code>);
+              +<strong>6T</strong> EN+RS+SCAN &rarr; <strong>40T</strong> <code>FSDPHCBQ</code> (all-in-one);
+              and +<strong>3T</strong> per async pull-down/pull-up (<code>RD</code>/<code>SD</code>) on <code>Q</code>.
+            </div>
+            <div style="margin-top:12px; background:#fff; border:var(--border-ink-sm); border-radius:var(--radius-sm); padding:10px;">
+              <div style="font-size:0.78rem; font-weight:800; margin-bottom:6px;">Figure 4 &mdash; Full-Feature 40T Composition (<code>FSDPHCBQ</code>: <code>EN</code> Mux + <code>AND2(RS)</code> + <code>SCAN</code> Mux + <code>TGFF</code>):</div>
+              <img src="figures/fsdphcbq_schematic.svg" alt="FSDPHCBQ 40T Full-Feature Schematic" style="width:100%; max-width:780px; height:auto; display:block; margin:0 auto;">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h2>Why <code>TG</code> / <code>TGFF</code> Dominates Standard-Cell Libraries</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Signoff Axis</th><th>Why Static TG / TGFF Wins</th><th>Why Other Architectures Struggle</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>1. PVT &amp; Mismatch Robustness</strong></td><td>Full CMOS TGs pass 0/1 rail-to-rail; zero ratioed contention across corners.</td><td>Pass-gate DETFFs suffer V<sub>t</sub> drops at SS/FS; P-FF pulse widths drift across PVT.</td></tr>
+              <tr><td><strong>2. Zero f<sub>min</sub> &amp; Clock Gating</strong></td><td>Static cross-coupled keepers retain state indefinitely during clock gating &amp; slow ATPG scan.</td><td>Dynamic TSPC / Dynamic / dynamic-node P-FFs leak away below f<sub>min</sub>.</td></tr>
+              <tr><td><strong>3. STA &amp; Hold-Time Closure</strong></td><td>Near-zero/negative hold time; independent of clock duty cycle.</td><td>P-FFs have large positive hold equal to pulse width; DETFFs depend on 50% duty cycle.</td></tr>
+              <tr><td><strong>4. Modular Pin Composability</strong></td><td><code>EN</code>, <code>MUX</code>, <code>SCAN</code>, <code>RS</code> prepend a 6T TG mux; <code>RD</code>/<code>SD</code> swap loop inverters for NAND2/NOR2.</td><td><code>SAFF</code> &amp; compressed <code>SPC</code> require bespoke topology redesigns per functional variant.</td></tr>
+              <tr><td><strong>5. Modern FinFET/GAA Exceptions</strong></td><td colspan="2">Static contention-free <code>SPC</code> (<code>ACFF</code>/<code>TCFF</code>/<code>ILSFF</code>) and multi-bit <code>TGFF</code> (<code>MBFF</code>) are entering ULP/advanced-node standard-cell libraries.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h2>Standard-Cell Sequential Library (<code>standard-cells-netlist</code>)</h2>
+        <p style="margin-top:0; font-size:0.9rem; color:#334155;">
+          All <strong>38</strong> standard-cell sequential cells (6 D-latches <code>LD*</code> + 32 D flip-flops <code>FDP*</code>/<code>FSDP*</code>) use <strong>Static Transmission-Gate (<code>TG</code> / <code>TGFF</code>)</strong> architectures. <strong>Click any cell name below</strong> to inspect its CDL netlist, MOSFET table, and interactive zoomable transient waveform.
+        </p>
+        <div class="toolbar">
+          <input id="comm-search" class="search-input" type="text" placeholder="Search standard cell (e.g., FDPQ, FSDPRBQ, LDNQ, scan, async reset)...">
+          <div class="filter-row" id="comm-group-filters" style="margin:0;">
+            <button class="filter-btn active" data-group="all">All (38)</button>
+            <button class="filter-btn" data-group="LD latch">LD Latch (6)</button>
+            <button class="filter-btn" data-group="F flop">F Flop (12)</button>
+            <button class="filter-btn" data-group="F scan">F Scan (16)</button>
+            <button class="filter-btn" data-group="Sync clear">Sync Clear (4)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="comm-table">
+            <thead>
+              <tr>
+                <th data-sort="id">#</th>
+                <th data-sort="name">Cell Name</th>
+                <th data-sort="group">Group</th>
+                <th>Architecture</th>
+                <th>Description</th>
+                <th>Behavioral Verilog</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h2>FreePDK45 PPA &amp; FoM Design Trade-Off Benchmark (All 38 Standard Cells)</h2>
+        <p style="margin-top:0; font-size:0.9rem; color:#334155;">
+          Uniform transistor-level SPICE characterization in <strong>FreePDK45</strong> (<code>45nm TT, 1.1V, 25&deg;C, L=50nm, W<sub>p</sub>/W<sub>n</sub>=180nm/90nm, C<sub>load</sub>=5fF</code>) with contention-free series-TG keepers. Compares <code>t<sub>CQ</sub>/t<sub>DQ</sub></code>, switching energy (<code>E<sub>sw</sub></code>), standby leakage (<code>P<sub>leak</sub></code>), Energy-Delay Product (<code>EDP</code>), and Area-Time Product (<code>ATP</code>) across functional families.
+        </p>
+
+        <div style="display:grid; grid-template-columns:1fr; gap:12px; margin-bottom:16px;">
+          <div class="kpi-card" style="background:var(--lime-soft);">
+            <div class="kpi-label">1. Latch vs. Master-Slave FF</div>
+            <div style="font-weight:800; font-size:0.9rem; margin:4px 0;">&minus;33% Energy &middot; &minus;40% EDP</div>
+            <div class="kpi-sub"><code>LDPQ</code> (12T) hits <code>68.86 ps</code>, <code>9.94 fJ</code>, and <code>0.684 fJ&middot;ns</code> EDP vs. <code>FDPQ</code> (22T: <code>76.30 ps</code>, <code>14.88 fJ</code>, <code>1.135 fJ&middot;ns</code>).</div>
+          </div>
+          <div class="kpi-card" style="background:var(--cyan-soft);">
+            <div class="kpi-label">2. Input Mux Composability</div>
+            <div style="font-weight:800; font-size:0.9rem; margin:4px 0;">Flat t<sub>CQ</sub> (&Delta; &le; 1.9 ps)</div>
+            <div class="kpi-sub">Adding <code>SCAN</code> (<code>FSDPQ</code> 28T) or <code>MUX</code> (<code>FDPMQ</code> 28T) keeps <code>t<sub>CQ</sub>=76.30 ps</code> (+0.10 fJ) by shifting overhead into <code>t<sub>setup</sub></code>; leakage scales linearly with <code>N<sub>T</sub></code>.</div>
+          </div>
+          <div class="kpi-card" style="background:var(--yellow-soft);">
+            <div class="kpi-label">3. Output Q+QN &amp; Sync Clear</div>
+            <div style="font-weight:800; font-size:0.9rem; margin:4px 0;">+47% E<sub>sw</sub> (QN) &middot; +21% (RS)</div>
+            <div class="kpi-sub">Dual <code>Q+QN</code> (<code>FDP</code>/<code>FSDP</code>) jumps <code>E<sub>sw</sub></code> by <code>+7.0 fJ</code> (+52% EDP); sync-clear <code>RS</code> (<code>FDPCBQ</code>) adds <code>+3.1 fJ</code> from pre-latch <code>AND2</code> switching.</div>
+          </div>
+          <div class="kpi-card" style="background:var(--purple-soft);">
+            <div class="kpi-label">4. Edge Polarity &amp; Async Pins</div>
+            <div style="font-weight:800; font-size:0.9rem; margin:4px 0;">Neg-Edge +3.7 ps &middot; &minus;24% Leak</div>
+            <div class="kpi-sub"><code>FDNQ</code> trades <code>+3.7 ps</code> slave-path delay (<code>80.01 ps</code>) for lower <code>CK=0</code> leakage (<code>21.35 nW</code>); async <code>RD/SD</code> (+3T) adds only <code>+0.47–0.94 ps</code>.</div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr; gap:14px; margin-bottom:16px;">
+          <div class="chart-box">
+            <img src="figures/ppa_38_pareto.svg" alt="38-Cell Energy-Delay Pareto Trade-Off" style="width:100%; height:auto; display:block;">
+          </div>
+          <div class="chart-box">
+            <img src="figures/ppa_38_func_overhead.svg" alt="Functional Feature PPA Overhead Normalized to FDPQ" style="width:100%; height:auto; display:block;">
+          </div>
+          <div class="chart-box">
+            <img src="figures/ppa_38_area_leakage.svg" alt="38-Cell PPA Scaling Ordered by Transistor Count" style="width:100%; height:auto; display:block;">
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input id="ppa-search" class="search-input" type="text" placeholder="Filter PPA table by cell name or group (e.g., FDPQ, FSDPHCBQ, LD)...">
+          <div class="filter-row" id="ppa-group-filters" style="margin:0;">
+            <button class="filter-btn active" data-group="all">All (38)</button>
+            <button class="filter-btn" data-group="LD latch">LD Latch (6)</button>
+            <button class="filter-btn" data-group="F flop">F Flop (12)</button>
+            <button class="filter-btn" data-group="F scan">F Scan (16)</button>
+            <button class="filter-btn" data-group="Sync clear">Sync Clear (4)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="ppa-table">
+            <thead>
+              <tr>
+                <th data-sort="name">Cell</th>
+                <th data-sort="group">Group</th>
+                <th data-sort="nt">N<sub>T</sub></th>
+                <th data-sort="area_um2">Area (&mu;m<sup>2</sup>)</th>
+                <th data-sort="tcq_ps">t<sub>CQ</sub> (ps)</th>
+                <th data-sort="e_sw_fj">E<sub>sw</sub> (fJ)</th>
+                <th data-sort="p_leak_nw">P<sub>leak</sub> (nW)</th>
+                <th data-sort="edp_fj_ns">EDP (fJ&middot;ns)</th>
+                <th data-sort="atp_um2_ps">ATP (&mu;m<sup>2</sup>&middot;ps)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ARCHITECTURE & LINEAGE -->
+    <section id="tab-taxonomy" class="tab-panel">
+      <div class="section-card">
+        <h2>7 Architectural Families: Historical Lineage, Working Principles, Pros &amp; Cons</h2>
+        <p style="margin-top:0; font-size:0.9rem; color:#334155;">
+          Architectural taxonomy across <strong>223</strong> flip-flop research papers (1973–2026). Each family traces its chronological circuit evolution alongside its working principle, trade-offs, and paper references.
+        </p>
+        <div class="arch-grid" id="arch-cards"></div>
+      </div>
+
+      <div class="section-card">
+        <h2>8 Functional Extension Lineages (Cross-Architectural)</h2>
+        <p style="margin-top:0; font-size:0.9rem; color:#334155;">
+          Beyond core clocking architectures, flip-flop innovation evolves along <strong>8 functional dimensions</strong> (Data Retention, Change-Sensing, ULV/Sub-V<sub>th</sub>, Rad-Hard, Level-Shifting, NVFF, TFF/Counters, and Razor/MBFF).
+        </p>
+        <div class="arch-grid" id="func-cards"></div>
+      </div>
+
+      <div class="section-card">
+        <h2>Technology, Device &amp; Design-Methodology Lineage (3rd Perspective)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Dimension</th><th>Evolutionary Stages</th><th>Impact on Flip-Flop Design</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Process &amp; Device Flavors</strong></td><td>Planar Bulk CMOS (5 &mu;m &rarr; 40 nm, single-V<sub>th</sub> &rarr; Multi-V<sub>th</sub>) &rarr; 22 nm FDSOI (flip-well / conventional-well UHV<sub>th</sub>) &rarr; 14 nm FinFET &rarr; 2 nm GAA</td><td>Shifted from 5 V dynamic TSPC to Multi-V<sub>th</sub> retention (12.2 pW in 22 nm FDSOI), fin-quantized MBFFs, and single-stage GAA output latches.</td></tr>
+              <tr><td><strong>Design Methodology</strong></td><td>Manual Transistor Pruning (37T &rarr; 18T &rarr; 9T) &rarr; Topological Compression (TCFF 21T, ILSFF 20T, MCFF 23T/2CK) &rarr; Automated Synthesis (SeGen 2024)</td><td>Eliminated dynamic floating nodes while compressing clocked devices down to 2–3 transistors and automating topology discovery.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h2>Historical Distribution Across 5-Year Bins (223 Papers)</h2>
+        <div id="history-chart" class="chart-box"></div>
+      </div>
+
+      <div class="section-card">
+        <h2>Complete Literature References (223 Papers)</h2>
+        <div class="filter-row" id="ref-family-filters"></div>
+        <div class="toolbar">
+          <input id="ref-search" class="search-input" type="text" placeholder="Search references by title, author, year, venue, or DOI (e.g., C2MOS, TSPC, Muthukumar, 2013)...">
+        </div>
+        <div class="table-wrap">
+          <table id="ref-table">
+            <thead>
+              <tr>
+                <th data-sort="year">Year</th>
+                <th data-sort="title">Paper Title</th>
+                <th data-sort="authors">Authors</th>
+                <th data-sort="venue">Venue</th>
+                <th data-sort="family">Family</th>
+                <th>DOI</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FLOATING READING PROGRESS & TOC WIDGET -->
+  <div class="ff-float-nav">
+    <div id="ff-toc-panel" class="ff-toc-panel">
+      <div class="ff-toc-header">
+        <span>On This Tab</span>
+        <button id="ff-toc-pin" class="filter-btn" style="padding:2px 8px; font-size:0.72rem;" title="Pin / Unpin TOC">Pin</button>
+      </div>
+      <ul id="ff-toc-list" class="ff-toc-list"></ul>
+    </div>
+    <div class="ff-float-btns">
+      <button id="ff-toc-trigger" class="btn-neo btn-yellow" title="Toggle Table of Contents (T)">
+        <span>&#128221;</span>
+        <span id="ff-toc-active-label">Contents</span>
+        <span id="ff-toc-active-pct" class="badge-count">0%</span>
+        <span id="ff-toc-arrow">&#9662;</span>
+      </button>
+      <button id="ff-back-to-top" class="btn-neo btn-cyan" title="Back to top" style="display:none;">
+        <span>&#9650; TOP</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="app.js?v=9"></script>
+  <script src="tour.js?v=1"></script>
+</body>
+</html>
