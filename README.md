@@ -1,7 +1,7 @@
 # FLIP-FLOP LAB — Interactive Architecture, Lineage & PPA Explorer
 
 [![Live Website](https://img.shields.io/badge/Website-Live%20GitHub%20Pages-22bfd7?style=flat-square)](https://sjtu-yongfu-research-grp.github.io/flip-flop-website/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-ffc83e?style=flat-square)](LICENSE)
+[![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-ffc83e?style=flat-square)](https://creativecommons.org/licenses/by/4.0/)
 [![Literature Corpus](https://img.shields.io/badge/Papers-223%20(1973--2026)-0d9488?style=flat-square)](data.json)
 [![Standard Cells](https://img.shields.io/badge/Standard%20Cells-38%20(12T--40T)-8275e8?style=flat-square)](cdl.json)
 [![FreePDK45 PPA](https://img.shields.io/badge/FreePDK45-ngspice%20PPA-f38469?style=flat-square)](ppa_38.json)
@@ -11,7 +11,7 @@ Interactive static web application for **[SJTU-YONGFU-RESEARCH-GRP/flip-flop-lab
 - **Live Website:** https://sjtu-yongfu-research-grp.github.io/flip-flop-website/
 - **Parent Research Repository:** https://github.com/SJTU-YONGFU-RESEARCH-GRP/flip-flop-lab
 - **Upstream Standard-Cell Netlists:** https://github.com/SJTU-YONGFU-RESEARCH-GRP/standard-cells-netlist
-- **License:** MIT (see [LICENSE](LICENSE))
+- **License:** CC BY 4.0 (see [LICENSE](LICENSE))
 
 ---
 
@@ -69,7 +69,7 @@ All **38** standard cells were characterized in **FreePDK45** (`45nm TT, 1.1V, 2
 ```text
 flip-flop-website/
 ├── .nojekyll                 # Disable Jekyll processing on GitHub Pages
-├── LICENSE                   # MIT License
+├── LICENSE                   # CC BY 4.0 License
 ├── README.md                 # Project documentation
 ├── index.html                # Main two-tab explorer (Fundamentals & Architecture/Lineage)
 ├── cell.html                 # Per-cell schematic, zoomable waveform & CDL inspector
@@ -113,4 +113,4 @@ Then open http://localhost:8765/ in your browser.
 
 ## License
 
-Released under the **MIT License** — see [LICENSE](LICENSE) for details.
+Released under the **Creative Commons Attribution 4.0 International (CC BY 4.0)** license — see [LICENSE](LICENSE) and https://creativecommons.org/licenses/by/4.0/ for details.
