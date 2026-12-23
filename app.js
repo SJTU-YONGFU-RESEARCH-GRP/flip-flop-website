@@ -636,32 +636,55 @@ function renderHistoryChart() {
     bins[b][p.family] = (bins[b][p.family] || 0) + 1;
   });
   const keys = Object.keys(bins).sort();
-  const maxTotal = Math.max(...keys.map(k => Object.values(bins[k]).reduce((a, b) => a + b, 0)), 1);
-  const W = 900, H = 300, pad = { l: 50, r: 20, t: 20, b: 45 };
-  const bw = (W - pad.l - pad.r) / keys.length * 0.72;
-  const step = (W - pad.l - pad.r) / keys.length;
+  const rawMax = Math.max(...keys.map(k => Object.values(bins[k]).reduce((a, b) => a + b, 0)), 1);
+  const yStep = rawMax > 40 ? 10 : 5;
+  const maxY = Math.ceil((rawMax * 1.12) / yStep) * yStep;
+
+  const W = 940, H = 340, pad = { l: 58, r: 22, t: 28, b: 58 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+  const step = plotW / keys.length;
+  const bw = step * 0.68;
+
+  let grid = '';
+  for (let val = 0; val <= maxY; val += yStep) {
+    const y = pad.t + plotH - (val / maxY) * plotH;
+    grid += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="#151b20" stroke-opacity="${val === 0 ? '0.5' : '0.16'}" stroke-width="1" ${val > 0 ? 'stroke-dasharray="4 4"' : ''}/>`;
+    grid += `<text x="${pad.l - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="700" fill="#151b20" font-family="JetBrains Mono, monospace">${val}</text>`;
+  }
 
   let bars = '';
   keys.forEach((k, i) => {
-    let yCur = H - pad.b;
+    let yCur = pad.t + plotH;
     const x = pad.l + i * step + (step - bw) / 2;
+    let total = 0;
     DATA.families.forEach(f => {
       const cnt = bins[k][f.id] || 0;
       if (!cnt) return;
-      const h = (cnt / maxTotal) * (H - pad.t - pad.b);
+      total += cnt;
+      const h = (cnt / maxY) * plotH;
       yCur -= h;
-      bars += `<rect x="${x.toFixed(1)}" y="${yCur.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${f.color}" stroke="#151b20" stroke-width="0.8"><title>${k}–${Number(k)+4} ${f.short}: ${cnt}</title></rect>`;
+      bars += `<rect x="${x.toFixed(1)}" y="${yCur.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${f.color}" stroke="#151b20" stroke-width="1.2"><title>${k}–${Number(k)+4} ${f.short}: ${cnt}</title></rect>`;
     });
-    bars += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - pad.b + 16}" text-anchor="middle" font-size="11" font-family="JetBrains Mono">${k}</text>`;
+    bars += `<text x="${(x + bw / 2).toFixed(1)}" y="${(yCur - 6).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#151b20" font-family="JetBrains Mono, monospace">${total}</text>`;
+    bars += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - pad.b + 18}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#151b20" font-family="JetBrains Mono, monospace">${k}–${String(Number(k)+4).slice(-2)}</text>`;
   });
 
   document.getElementById('history-chart').innerHTML = `
-    <svg viewBox="0 0 ${W} ${H}" style="width:100%; max-width:940px; height:auto;">
-      <rect x="${pad.l}" y="${pad.t}" width="${W - pad.l - pad.r}" height="${H - pad.t - pad.b}" fill="none" stroke="#151b20" stroke-width="2"/>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%; max-width:960px; height:auto; display:block; margin:0 auto;">
+      <rect x="${pad.l}" y="${pad.t}" width="${plotW}" height="${plotH}" fill="#fffaf0" stroke="#151b20" stroke-width="2"/>
+      ${grid}
       ${bars}
+      <text x="${pad.l + plotW / 2}" y="${H - 10}" text-anchor="middle" font-size="12" font-weight="800" fill="#151b20">5-Year Publication Window</text>
+      <text x="16" y="${pad.t + plotH / 2}" text-anchor="middle" font-size="12" font-weight="800" fill="#151b20" transform="rotate(-90 16 ${pad.t + plotH / 2})">Papers per Bin</text>
     </svg>
-    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;">
-      ${DATA.families.map(f => `<span class="tag" style="background:${f.color}44;">&#9679; ${escapeHtml(f.short)}</span>`).join('')}
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; justify-content:center;">
+      ${DATA.families.map(f => `
+        <span class="tag" style="background:#fffaf0; display:inline-flex; align-items:center; gap:6px; padding:4px 10px;">
+          <span style="width:11px; height:11px; border-radius:3px; background:${f.color}; border:1.5px solid #151b20; display:inline-block;"></span>
+          <span>${escapeHtml(f.short)} (${f.paper_count})</span>
+        </span>
+      `).join('')}
     </div>
   `;
 }
