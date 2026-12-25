@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FLIP-FLOP LAB — Architecture, Historical Lineage &amp; Fundamentals</title>
-  <meta name="description" content="FLIP-FLOP LAB: Open-source benchmark and architectural lineage explorer of 227 flip-flop research papers (1973–2026), 227 FreePDK45 ngspice SPICE implementations, and 38 commercial standard-cell sequential elements.">
+  <meta name="description" content="FLIP-FLOP LAB: Flip-flop architecture, historical lineage (1973–2026), FreePDK45 ngspice PPA benchmarks, and 38 commercial standard-cell sequential elements.">
   <meta name="keywords" content="flip-flop, sequential circuits, VLSI, FreePDK45, ngspice, standard cell, TSPC, DETFF, pulse-triggered flip-flop, sense-amplifier flip-flop, SAFF, master-slave TGFF, C2MOS, Monte Carlo mismatch, PVT corners, low-power CMOS, radiation-hardened">
   <link rel="canonical" href="https://sjtu-yongfu-research-grp.github.io/flip-flop-website/">
   <meta property="og:type" content="website">
@@ -48,40 +48,6 @@
   </nav>
 
   <main class="container">
-    <!-- ABSTRACT, TOPICS/KEYWORDS & WEBLINK -->
-    <section class="section-card" id="project-abstract" style="background:var(--cream);">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:10px;">
-        <div>
-          <h2 style="margin:0 0 4px;">Abstract &amp; Research Scope</h2>
-          <div style="font-size:0.82rem; color:var(--ink-muted); font-weight:600;">
-            Live Explorer: <a href="https://sjtu-yongfu-research-grp.github.io/flip-flop-website/" target="_blank" rel="noopener noreferrer">https://sjtu-yongfu-research-grp.github.io/flip-flop-website/</a>
-            &middot; Main Repo: <a href="https://github.com/SJTU-YONGFU-RESEARCH-GRP/flip-flop-lab" target="_blank" rel="noopener noreferrer">SJTU-YONGFU-RESEARCH-GRP/flip-flop-lab</a>
-          </div>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <a class="btn-neo btn-cyan" href="https://sjtu-yongfu-research-grp.github.io/flip-flop-website/" target="_blank" rel="noopener noreferrer" style="padding:5px 11px; font-size:0.78rem;">&#127760; Website</a>
-          <a class="btn-neo btn-yellow" href="https://github.com/SJTU-YONGFU-RESEARCH-GRP/flip-flop-lab" target="_blank" rel="noopener noreferrer" style="padding:5px 11px; font-size:0.78rem;">&#128193; Main Repo</a>
-        </div>
-      </div>
-      <p style="margin:0 0 12px; font-size:0.9rem; color:#334155;">
-        <strong>FLIP-FLOP LAB</strong> is an open-source research benchmark and interactive taxonomy platform that unifies <strong>227</strong> peer-reviewed flip-flop papers (1973–2026), <strong>227</strong> uniform <strong>FreePDK45 50 nm <code>ngspice</code></strong> SPICE implementations (5-corner PVT sweeps and 200-run Pelgrom Monte Carlo mismatch), and <strong>38</strong> commercial standard-cell sequential elements (6 latches + 32 flip-flops, 12T–40T). It bridges first-principles sequential circuit theory with reproducible transistor-level PPA/FoM characterization across 7 architectural families and 8 functional extension tracks.
-      </p>
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
-        <span style="font-size:0.78rem; font-weight:800; color:var(--ink); margin-right:4px;">Topics &amp; Keywords:</span>
-        <span class="tag tag-cyan">VLSI Sequential Circuits</span>
-        <span class="tag tag-teal">FreePDK45 50 nm</span>
-        <span class="tag tag-yellow">ngspice &amp; Monte Carlo</span>
-        <span class="tag tag-purple">TSPC / SPC</span>
-        <span class="tag tag-coral">DETFF</span>
-        <span class="tag tag-lime">Pulse-Triggered (P-FF)</span>
-        <span class="tag tag-yellow">Sense-Amplifier (SAFF)</span>
-        <span class="tag tag-cyan">Master-Slave TGFF / C&sup2;MOS</span>
-        <span class="tag tag-purple">Standard-Cell PPA</span>
-        <span class="tag tag-coral">Near-Threshold / ULV</span>
-        <span class="tag tag-lime">Data Retention &amp; Rad-Hard</span>
-      </div>
-    </section>
-
     <!-- TAB 1: FUNDAMENTALS -->
     <section id="tab-fundamentals" class="tab-panel active">
       <div class="section-card">
