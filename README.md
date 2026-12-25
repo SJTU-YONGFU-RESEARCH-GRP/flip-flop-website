@@ -2,11 +2,11 @@
 
 [![Live Website](https://img.shields.io/badge/Website-Live%20GitHub%20Pages-22bfd7?style=flat-square)](https://sjtu-yongfu-research-grp.github.io/flip-flop-website/)
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-ffc83e?style=flat-square)](https://creativecommons.org/licenses/by/4.0/)
-[![Literature Corpus](https://img.shields.io/badge/Papers-223%20(1973--2026)-0d9488?style=flat-square)](data.json)
+[![Literature Corpus](https://img.shields.io/badge/Papers-227%20(1973--2026)-0d9488?style=flat-square)](data.json)
 [![Standard Cells](https://img.shields.io/badge/Standard%20Cells-38%20(12T--40T)-8275e8?style=flat-square)](cdl.json)
 [![FreePDK45 PPA](https://img.shields.io/badge/FreePDK45-ngspice%20PPA-f38469?style=flat-square)](ppa_38.json)
 
-Interactive static web application for **[SJTU-YONGFU-RESEARCH-GRP/flip-flop-lab](https://github.com/SJTU-YONGFU-RESEARCH-GRP/flip-flop-lab)**, providing first-principles sequential fundamentals, **38** gate-level standard-cell schematics and zoomable waveforms, uniform **FreePDK45 `ngspice` PPA/FoM benchmarks**, and a **223-paper** architectural and functional lineage explorer (1973–2026).
+Interactive static web application for **[SJTU-YONGFU-RESEARCH-GRP/flip-flop-lab](https://github.com/SJTU-YONGFU-RESEARCH-GRP/flip-flop-lab)**, providing first-principles sequential fundamentals, **38** gate-level standard-cell schematics and zoomable waveforms, uniform **FreePDK45 `ngspice` PPA/FoM benchmarks**, and a **227-paper** architectural and functional lineage explorer (1973–2026).
 
 - **Live Website:** https://sjtu-yongfu-research-grp.github.io/flip-flop-website/
 - **Parent Research Repository:** https://github.com/SJTU-YONGFU-RESEARCH-GRP/flip-flop-lab
@@ -40,9 +40,9 @@ Every cell in `standard-cells-netlist` (`6` latches + `32` flip-flops) has a ded
 - **CDL Netlist & MOSFET Breakdown (`spice-viewer.js`, `cdl.json`):** Parsed transistor count (`N_T`), total width (`W_total`), active `W × L` area, and per-device MOSFET table.
 
 ### 3. Architecture & Historical Lineage (`index.html#taxonomy`)
-- **7 Architectural Families (`223` Papers, 1973–2026):** `MS Static`, `TSPC / SPC`, `Pulse-Triggered (P-FF)`, `SAFF`, `DETFF`, `Custom LP`, and `Dynamic` — each with chronological milestones, working principles, pros/cons, and standardized `[LastNameYear]` DOI links.
+- **7 Architectural Families (`227` Papers, 1973–2026):** `MS Static`, `TSPC / SPC`, `Pulse-Triggered (P-FF)`, `SAFF`, `DETFF`, `Custom LP`, and `Dynamic` — each with chronological milestones, working principles, pros/cons, and standardized `[LastNameYear]` DOI links.
 - **8 Functional Extension Lineages:** Cross-architectural evolution for Data Retention/Sleep, Internal Change-Sensing, Near-/Sub-Threshold & ULV, Rad-Hard (DICE/QUATRO), TFF/Counters, Level-Shifting/Half-Swing, Non-Volatile/Emerging Devices (2nm GAA, MTJ), and Razor/Multi-Bit FFs (MBFF).
-- **Historical Distribution & Literature Table:** Stacked 5-year publication bin chart (`1970–2026`) and searchable/sortable 223-paper reference table.
+- **Historical Distribution & Literature Table:** Stacked 5-year publication bin chart (`1970–2026`) and searchable/sortable 227-paper reference table.
 
 ### 4. Interactive Site Tour & Navigation (`tour.js`)
 - **Guided 6-Step Tour:** Launchable anytime via the **Tour** button in the header (`localStorage`-backed first-visit memory, keyboard `←` / `→` / `Esc` support).
@@ -93,7 +93,7 @@ flip-flop-website/
 
 ## Data Schemas
 
-- **`data.json`**: `{ families: [...], papers: [...], commercial: [...] }` — architectural family metadata, 223 paper records (`year`, `title`, `authors`, `venue`, `family`, `doi`), and 38 cell behavioral descriptions.
+- **`data.json`**: `{ families: [...], papers: [...], commercial: [...] }` — architectural family metadata, 227 paper records (`year`, `title`, `authors`, `venue`, `family`, `doi`), and 38 cell behavioral descriptions.
 - **`cdl.json`**: Keyed by cell name (`LDNQ`, `FDPQ`, `FSDPHCBQ`, ...) with `cdl_file`, `pins`, `nt`, `w_um`, `wl_um2`, `devices`, and raw `netlist`.
 - **`ppa_38.json`**: Array of 38 objects with `name`, `group`, `nt`, `area_um2`, `tcq_r_ps`, `tcq_f_ps`, `tcq_ps`, `e_sw_fj`, `p_leak_nw`, `edp_fj_ns`, and `atp_um2_ps`.
 
